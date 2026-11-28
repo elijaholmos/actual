@@ -1,3 +1,4 @@
+import { theme } from '@actual-app/components/theme';
 import { css, keyframes } from '@emotion/css';
 
 export const overlayEnter = keyframes({
@@ -28,7 +29,7 @@ export const paletteGroupClassName = css({
     fontWeight: 700,
     letterSpacing: 0.7,
     textTransform: 'uppercase',
-    color: 'var(--color-pageTextSubdued)',
+    color: theme.pageTextSubdued,
   },
 });
 
@@ -43,16 +44,15 @@ export const paletteItemClassName = css({
   cursor: 'pointer',
   '& > svg': {
     flexShrink: 0,
-    color: 'var(--color-pageTextSubdued)',
+    color: theme.pageTextSubdued,
   },
   // Selection follows keyboard and pointer (cmdk selects on pointer move),
   // so no separate :hover style to fight it.
   "&[data-selected='true']": {
-    backgroundColor:
-      'color-mix(in srgb, var(--color-buttonPrimaryBackground) 15%, transparent)',
+    backgroundColor: `color-mix(in srgb, ${theme.buttonPrimaryBackground} 15%, transparent)`,
   },
   "&[data-selected='true'] > svg": {
-    color: 'var(--color-pageText)',
+    color: theme.pageText,
   },
 });
 
@@ -68,7 +68,7 @@ export const actionHeaderClassName = css({
   maxHeight: 52,
   boxSizing: 'border-box',
   padding: '6px 12px',
-  borderBottom: '1px solid var(--color-tableBorder)',
+  borderBottom: `1px solid ${theme.tableBorder}`,
 });
 
 export const actionHeaderIconClassName = css({
@@ -80,8 +80,8 @@ export const actionHeaderIconClassName = css({
   width: 24,
   height: 24,
   borderRadius: 7,
-  backgroundColor: 'var(--color-pillBackground)',
-  color: 'var(--color-pageTextSubdued)',
+  backgroundColor: theme.pillBackground,
+  color: theme.pageTextSubdued,
   overflow: 'hidden',
   '& > svg, & img, & > *': {
     display: 'block',
@@ -102,12 +102,12 @@ export const actionSearchClassName = css({
   border: 0,
   outline: 0,
   backgroundColor: 'transparent',
-  color: 'var(--color-pageText)',
-  caretColor: 'var(--color-pageText)',
+  color: theme.pageText,
+  caretColor: theme.pageText,
   fontSize: 16,
   appearance: 'none',
   '&::placeholder': {
-    color: 'var(--color-pageTextSubdued)',
+    color: theme.pageTextSubdued,
     opacity: 1,
   },
   '&:focus': {
@@ -128,17 +128,16 @@ export const actionItemClassName = css({
   cursor: 'pointer',
   '& > svg': {
     flexShrink: 0,
-    color: 'var(--color-pageTextSubdued)',
+    color: theme.pageTextSubdued,
   },
   '&[data-selected=true] > div:first-child': {
-    color: 'var(--color-pageText)',
+    color: theme.pageText,
   },
   "&[data-selected='true']": {
-    backgroundColor:
-      'color-mix(in srgb, var(--color-buttonPrimaryBackground) 15%, transparent)',
+    backgroundColor: `color-mix(in srgb, ${theme.buttonPrimaryBackground} 15%, transparent)`,
   },
   "&[data-selected='true'] > svg": {
-    color: 'var(--color-pageText)',
+    color: theme.pageText,
   },
   padding: '8px 10px',
   '&[data-disabled=true]': { opacity: 0.5, cursor: 'default' },
@@ -152,7 +151,7 @@ export const actionRowIconClassName = css({
   width: 20,
   height: 20,
   overflow: 'hidden',
-  color: 'var(--color-pageTextSubdued)',
+  color: theme.pageTextSubdued,
   '& > svg, & img, & > *': {
     display: 'block',
     flexShrink: 0,
@@ -164,11 +163,13 @@ export const actionRowIconClassName = css({
 });
 
 export const destructiveActionClassName = css({
-  color: 'var(--color-errorText)',
-  '& > svg': { color: 'var(--color-errorText)' },
+  color: theme.errorText,
+  '& > svg': { color: theme.errorText },
   "&[data-selected='true']": {
     backgroundColor:
-      'color-mix(in srgb, var(--color-errorText) 10%, transparent)',
+      // Destructive selection is a translucent tint of its foreground.
+      // oxlint-disable-next-line actual/theme-token-roles
+      `color-mix(in srgb, ${theme.errorText} 10%, transparent)`,
   },
 });
 
@@ -185,7 +186,7 @@ export const actionFooterClassName = css({
   gap: 16,
   minHeight: 36,
   padding: '7px 12px',
-  borderTop: '1px solid var(--color-tableBorder)',
+  borderTop: `1px solid ${theme.tableBorder}`,
   '& > *': {
     flex: '0 0 auto',
   },
