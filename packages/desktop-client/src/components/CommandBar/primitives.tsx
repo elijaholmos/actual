@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import { styles } from '@actual-app/components/styles';
 import { Text } from '@actual-app/components/text';
+import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 
 import { CellValue, CellValueText } from '#components/spreadsheet/CellValue';
@@ -16,7 +17,7 @@ export function Highlight({ text, query }: { text: string; query: string }) {
   return (
     <>
       {text.slice(0, start)}
-      <Text style={{ color: 'var(--color-pageTextPositive)', fontWeight: 700 }}>
+      <Text style={{ color: theme.pageTextPositive, fontWeight: 700 }}>
         {text.slice(start, end)}
       </Text>
       {text.slice(end)}
@@ -30,13 +31,13 @@ export function KeyChip({ children }: { children: ReactNode }) {
       style={{
         flexShrink: 0,
         padding: '2px 6px',
-        backgroundColor: 'var(--color-pillBackground)',
+        backgroundColor: theme.pillBackground,
         borderRadius: 5,
         fontSize: 10.5,
         lineHeight: '12px',
         fontWeight: 600,
         letterSpacing: 0.2,
-        color: 'var(--color-pillTextSubdued)',
+        color: theme.pillText,
       }}
     >
       {children}
@@ -70,7 +71,7 @@ export function FooterHint({
           fontSize: 11.5,
           lineHeight: '16px',
           whiteSpace: 'nowrap',
-          color: 'var(--color-pageTextSubdued)',
+          color: theme.pageTextSubdued,
         }}
       >
         {children}
@@ -132,8 +133,8 @@ export function BalanceRow<
               fontSize: 12.5,
               color:
                 typeof props.value === 'number' && props.value < 0
-                  ? 'var(--color-errorText)'
-                  : 'var(--color-pageTextSubdued)',
+                  ? theme.errorText
+                  : theme.pageTextSubdued,
             }}
           />
         )}

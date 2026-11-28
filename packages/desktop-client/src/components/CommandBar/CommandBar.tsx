@@ -30,6 +30,7 @@ import {
   SvgViewShow,
 } from '@actual-app/components/icons/v2';
 import { Text } from '@actual-app/components/text';
+import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 import { send } from '@actual-app/core/platform/client/connection';
 import type {
@@ -67,6 +68,7 @@ import {
 } from '#commandbar/commandBarSlice';
 import { AccountStatusIndicator } from '#components/accounts/AccountStatusIndicator';
 import { getSidebarMenuItemPath } from '#components/sidebar/sidebarMenu';
+import type { SidebarMenuItemId } from '#components/sidebar/sidebarMenu';
 import { useSidebarMenuItemDetails } from '#components/sidebar/useSidebarMenuItemDetails';
 import { useTour } from '#components/tour/TourProvider';
 import { useAccounts } from '#hooks/useAccounts';
@@ -88,7 +90,6 @@ import {
   onBudgetAccountBalance,
 } from '#spreadsheet/bindings';
 import { useTheme } from '#style';
-import type { CatalogTheme, InstalledTheme } from '#style/customThemes';
 import {
   embedThemeFonts,
   fetchThemeCss,
@@ -98,6 +99,7 @@ import {
   serializeInstalledTheme,
   validateThemeCss,
 } from '#style/customThemes';
+import type { CatalogTheme, InstalledTheme } from '#style/customThemes';
 
 import { ActionPage } from './ActionPage';
 import {
@@ -170,6 +172,31 @@ type ResolvedRecentItem = Readonly<{
   name: string;
   Icon: ComponentType<SVGProps<SVGSVGElement>>;
 }>;
+export function getExportWarningNotifications(
+  warnings: readonly string[],
+  translate: (key: string) => string,
+) {
+  const messages = {
+    'exceeds-import-size-limit': translate(
+      'This export is larger than Actual can safely re-import. You may not be able to restore this backup.',
+    ),
+    'may-exceed-available-memory': translate(
+      'This export is larger than the memory available on this device. Restoring it here may fail.',
+    ),
+  };
+  return Object.entries(messages)
+    .filter(([warning]) => warnings.includes(warning))
+    .map(([warning, message]) => ({
+      id: `export-${warning}`,
+      type: 'warning' as const,
+      sticky: true,
+      message,
+    }));
+}
+
+function getNavigationId(id: SidebarMenuItemId) {
+  return id === 'reports' ? 'reports-nav' : id;
+}
 
 function contextualFavoriteRef(item: ContextualItem): CommandBarFavoriteRef {
   return {
@@ -313,40 +340,31 @@ export function CommandBar() {
       return;
     }
     if (response.data) {
-      if (response.warnings?.includes('exceeds-import-size-limit')) {
+      for (const notification of getExportWarningNotifications(
+        response.warnings ?? [],
+        t,
+      )) {
+        dispatch(addNotification({ notification }));
+      }
+      try {
+        await window.Actual.saveFile(
+          response.data,
+          `${format(new Date(), 'yyyy-MM-dd')}-${budgetName}.zip`,
+          t('Export budget'),
+        );
+      } catch {
         dispatch(
           addNotification({
             notification: {
-              id: 'export-exceeds-import-size-limit',
-              type: 'warning',
-              sticky: true,
-              message: t(
-                'This export is larger than Actual can safely re-import. You may not be able to restore this backup.',
+              ...getExportErrorNotification(
+                t(
+                  'An unknown error occurred while exporting. Please report this as a new issue on GitHub.',
+                ),
               ),
             },
           }),
         );
       }
-      if (response.warnings?.includes('may-exceed-available-memory')) {
-        dispatch(
-          addNotification({
-            notification: {
-              id: 'export-may-exceed-available-memory',
-              type: 'warning',
-              sticky: true,
-              message: t(
-                'This export is larger than the memory available on this device. Restoring it here may fail.',
-              ),
-            },
-          }),
-        );
-      }
-
-      void window.Actual.saveFile(
-        response.data,
-        `${format(new Date(), 'yyyy-MM-dd')}-${budgetName}.zip`,
-        t('Export budget'),
-      );
     }
   }, [budgetName, dispatch, t]);
 
@@ -359,7 +377,7 @@ export function CommandBar() {
         sidebarItem => sidebarItem.id === item.id,
       );
       return {
-        id: item.id === 'reports' ? 'reports-nav' : item.id,
+        id: getNavigationId(item.id),
         name: details.title,
         path:
           item.id === 'reports'
@@ -1467,6 +1485,7 @@ export function CommandBar() {
         position: 'fixed',
         inset: 0,
         zIndex: 3000,
+        // oxlint-disable-next-line actual/no-color-literals
         backgroundColor: 'rgba(1, 4, 9, 0.45)',
         backdropFilter: 'blur(2px)',
         '@media (prefers-reduced-motion: no-preference)': {
@@ -1482,11 +1501,12 @@ export function CommandBar() {
         flexDirection: 'column',
         width: 'min(600px, calc(100vw - 48px))',
         maxHeight: 'min(440px, 68vh)',
-        backgroundColor: 'var(--color-modalBackground)',
-        border: '1px solid var(--color-modalBorder)',
-        color: 'var(--color-pageText)',
+        backgroundColor: theme.modalBackground,
+        border: `1px solid ${theme.modalBorder}`,
+        color: theme.pageText,
         borderRadius: 14,
         boxShadow:
+          // oxlint-disable-next-line actual/no-color-literals
           '0 0 0 1px rgba(0, 0, 0, 0.08), 0 24px 64px rgba(0, 0, 0, 0.35)',
         overflow: 'hidden',
         zIndex: 3001,
@@ -1506,7 +1526,7 @@ export function CommandBar() {
             gap: 10,
             flexShrink: 0,
             padding: '13px 15px',
-            borderBottom: '1px solid var(--color-tableBorder)',
+            borderBottom: `1px solid ${theme.tableBorder}`,
           }}
         >
           {page === 'themes' ? (
@@ -1522,7 +1542,7 @@ export function CommandBar() {
             <SvgSearchAlternate
               width={15}
               height={15}
-              style={{ flexShrink: 0, color: 'var(--color-pageTextSubdued)' }}
+              style={{ flexShrink: 0, color: theme.pageTextSubdued }}
             />
           )}
           <Command.Input
@@ -1547,10 +1567,10 @@ export function CommandBar() {
               fontSize: 16,
               border: 'none',
               backgroundColor: 'transparent',
-              color: 'var(--color-pageText)',
+              color: theme.pageText,
               outline: 'none',
               '&::placeholder': {
-                color: 'var(--color-pageTextSubdued)',
+                color: theme.pageTextSubdued,
               },
             })}
           />
@@ -1760,7 +1780,7 @@ export function CommandBar() {
                     padding: '28px 0 32px',
                     textAlign: 'center',
                     fontSize: 13,
-                    color: 'var(--color-pageTextSubdued)',
+                    color: theme.pageTextSubdued,
                   })}
                 >
                   <Trans>No results found</Trans>
@@ -1784,8 +1804,8 @@ export function CommandBar() {
             overflow: 'hidden',
             lineHeight: '16px',
             padding: '9px 15px',
-            borderTop: '1px solid var(--color-tableBorder)',
-            backgroundColor: 'var(--color-pillBackgroundLight)',
+            borderTop: `1px solid ${theme.tableBorder}`,
+            backgroundColor: theme.pillBackgroundLight,
           }}
         >
           <FooterHint keys={['↑', '↓']}>{t('navigate')}</FooterHint>
