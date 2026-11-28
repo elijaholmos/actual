@@ -3,6 +3,7 @@ import { Trans, useTranslation } from 'react-i18next';
 
 import { SvgArrowLeft } from '@actual-app/components/icons/v1';
 import { Text } from '@actual-app/components/text';
+import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 import { Command } from 'cmdk';
 
@@ -75,7 +76,7 @@ function Header({
             padding: 4,
             border: 0,
             background: 'transparent',
-            color: 'var(--color-pageTextSubdued)',
+            color: theme.pageTextSubdued,
             cursor: 'pointer',
           }}
         >
@@ -113,14 +114,14 @@ function Header({
             display: 'block',
             marginTop: 1,
             fontSize: 11.5,
-            color: 'var(--color-pageTextSubdued)',
+            color: theme.pageTextSubdued,
           }}
         >
           {header.typeLabel}
         </Text>
       </View>
       {header.secondary != null && (
-        <Text style={{ color: 'var(--color-pageTextSubdued)', flexShrink: 0 }}>
+        <Text style={{ color: theme.pageTextSubdued, flexShrink: 0 }}>
           {header.secondary}
         </Text>
       )}
@@ -168,7 +169,7 @@ function ActionRow({
               display: 'block',
               marginTop: 2,
               fontSize: 11.5,
-              color: 'var(--color-pageTextSubdued)',
+              color: theme.pageTextSubdued,
             }}
           >
             {action.description}
@@ -260,7 +261,7 @@ export function ActionPage({
           <Command.Empty
             style={{
               padding: '18px 12px',
-              color: 'var(--color-pageTextSubdued)',
+              color: theme.pageTextSubdued,
             }}
           >
             <Trans>No actions found</Trans>
